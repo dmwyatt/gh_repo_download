@@ -3,6 +3,28 @@ import pytest
 from downloader.forms import RepositoryURLForm
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "my-org/repo.name",
+        "https://github.com/my-org/repo.name.git",
+        "github.com/my-org/repo.name",
+        "https://github.com/my-org/repo.name",
+        "https://github.com/my-org/repo.name?tab=readme#section",
+        "github.com/my-org/repo.name#section",
+        "my-org/repo.name?tab=readme",
+    ],
+)
+def test_repository_input_is_normalized(value):
+    form = RepositoryURLForm({"repo_url": value})
+    assert form.is_valid(), form.errors
+    assert form.cleaned_data["repo_url"] == (
+        "https://github.com/my-org/repo.name",
+        "my-org",
+        "repo.name",
+    )
+
+
 def test_form_with_valid_input():
     # Arrange
     repo_url = "https://github.com/username/repo_name"

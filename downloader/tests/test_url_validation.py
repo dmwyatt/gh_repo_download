@@ -23,10 +23,13 @@ def test_validate_repo_url_invalid():
     [
         ("https://github.com", "Please provide a valid GitHub repository URL"),
         (
-            "github.com/username/repository",
+            "otherurl.com/username/repository",
             "Please provide a valid GitHub repository URL",
         ),
         ("", "Please provide a valid GitHub repository URL"),
+        ("github.com/user", "Please provide a valid GitHub repository URL"),
+        ("user/repo/extra", "Please provide a valid GitHub repository URL"),
+        ("user/..", "Please provide a valid GitHub repository URL"),
         (
             "https://otherurl.com/username/repository",
             "Please provide a valid GitHub repository URL",

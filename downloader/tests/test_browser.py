@@ -38,7 +38,9 @@ async def test_repo_download_invalid_url_server_side_validation(
         "https://example.com/user/repo",
         "http://github.com/user/repo",
         "https://github.com/user",
-        "github.com/user/repo",
+        "other.com/user/repo",
+        "github.com/user",
+        "user/repo/extra",
         "https://github.com/user/repo/",
     ],
 )
@@ -66,6 +68,22 @@ async def test_repo_url_field_rejects_invalid_urls(
     assert not await page.evaluate(
         "document.querySelector(\"input[name='repo_url']\").checkValidity()"
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "value",
+    [
+        "my-org/repo.name",
+        "github.com/my-org/repo.name",
+        "https://github.com/my-org/repo.name?tab=readme#section",
+    ],
+)
+async def test_repo_url_field_accepts_supported_inputs(page: Page, live_server, value):
+    await page.goto(live_server.url)
+    field = page.locator('input[name="repo_url"]')
+    await field.fill(value)
+    assert await field.evaluate("input => input.checkValidity()")
 
 
 @pytest.fixture(scope="session")
