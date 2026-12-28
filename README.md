@@ -4,6 +4,13 @@ This project allows you to download and view the contents of a GitHub repository
 single text file. It also supports uploading local ZIP files containing text files and
 presenting their contents as a single text file.
 
+## Entering a repository
+
+Enter `owner/repo`, `github.com/owner/repo`, or `https://github.com/owner/repo`.
+The downloader uses the HTTPS repository URL and ignores query strings and
+fragments. For example, `github.com/owner/repo.name?tab=readme#usage` downloads
+`https://github.com/owner/repo.name`.
+
 ## Why was this tool created?
 
 This tool was created to make it easy to share context with LLM chatbots like ChatGPT,

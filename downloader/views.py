@@ -124,4 +124,8 @@ def _get_extraction_context(
 
 def new_downloader_view(request: HttpRequest) -> HttpResponse:
     error_message = request.session.pop("error_message", None)
-    return render(request, "downloader_new.html", {"error_message": error_message})
+    return render(
+        request,
+        "downloader_new.html",
+        {"error_message": error_message, "repo_url_form": RepositoryURLForm()},
+    )

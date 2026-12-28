@@ -1,7 +1,7 @@
-import logging
 import io
+import logging
+import re
 import zipfile
-from urllib.parse import urlparse
 
 from django import forms
 from django.conf import settings
@@ -13,19 +13,16 @@ from django.template.defaultfilters import filesizeformat
 logger = logging.getLogger(__name__)
 
 
+# Shared by the Django validator and the browser's pattern attribute.
+REPO_PATTERN = (
+    r"(?:(?:https://)?github\.com/)?([A-Za-z0-9\-]+)/"
+    r"(?!\.+(?:git)?(?:[?#]|$))([A-Za-z0-9_.\-]+)(?:[?#].*)?"
+)
+
+
 def validate_repo_url(value):
-    # parse the url and check if it is a valid GitHub repository
-    parsed = urlparse(value)
-    msg = "Please provide a valid GitHub repository URL"
-    if parsed.netloc != "github.com":
-        raise forms.ValidationError(msg)
-    # check if the path has at least 2 parts
-    path_parts = parsed.path.strip("/").split("/")
-    if len(path_parts) < 2:
-        raise forms.ValidationError(msg)
-    # must be http(s) protocol
-    if parsed.scheme not in ["http", "https"]:
-        raise forms.ValidationError(msg)
+    if not re.fullmatch(REPO_PATTERN, value):
+        raise forms.ValidationError("Please provide a valid GitHub repository URL")
 
 
 def validate_file_size(value):
@@ -48,24 +45,22 @@ def validate_is_zip(value: UploadedFile):
 
 
 class RepositoryURLForm(forms.Form):
-    repo_url = forms.URLField(
+    repo_url = forms.CharField(
         label="GitHub Repository URL",
         validators=[validate_repo_url],
-        widget=forms.URLInput(
+        widget=forms.TextInput(
             attrs={
-                "pattern": "https://github\.com/.+/.+",
-                "title": "Please enter a valid GitHub repository URL.",
+                "pattern": REPO_PATTERN,
+                "title": "Enter owner/repo or a GitHub repository URL.",
             }
         ),
     )
 
     def clean_repo_url(self):
-        repo_url = self.cleaned_data["repo_url"]
-        parsed = urlparse(repo_url)
-        path_parts = parsed.path.strip("/").split("/")
-        username = path_parts[0]
-        repo_name = path_parts[1].split(".")[0]
-        return repo_url, username, repo_name
+        match = re.fullmatch(REPO_PATTERN, self.cleaned_data["repo_url"])
+        username, repo_name = match.groups()
+        repo_name = repo_name.removesuffix(".git")
+        return f"https://github.com/{username}/{repo_name}", username, repo_name
 
 
 class ZipFileForm(forms.Form):

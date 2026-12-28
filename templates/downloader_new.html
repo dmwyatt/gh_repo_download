@@ -96,12 +96,12 @@
           <div class="flex">
             {% csrf_token %}
             <input
-              type="url"
+              type="text"
               id="repo_url"
               name="repo_url"
-              placeholder="https://github.com/username/repo"
-              pattern="https:\/\/github\.com\/[a-zA-Z0-9_\-\.]+\/[a-zA-Z0-9_\-\.]+"
-              title="Please enter a valid GitHub repository URL in the format: https://github.com/user/repo"
+              placeholder="owner/repo or https://github.com/owner/repo"
+              pattern="{{ repo_url_form.repo_url.field.widget.attrs.pattern }}"
+              title="{{ repo_url_form.repo_url.field.widget.attrs.title }}"
               required
               class="flex-grow px-3 py-2 border border-r-0 border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
